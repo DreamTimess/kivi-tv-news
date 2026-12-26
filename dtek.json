@@ -1,0 +1,15 @@
+{
+  "today": {
+    "slots": [],
+    "date": "2026-12-26T00:00:00+02:00",
+    "status": "EmergencyShutdowns"
+  },
+  "tomorrow": {
+    "slots": [],
+    "date": "2026-12-27T00:00:00+02:00",
+    "status": "EmergencyShutdowns"
+  },
+  "updatedOn": "2026-12-25T10:01:07+00:00",
+  "group": "6.1",
+  "fetched_ts": 1798318618
+}
