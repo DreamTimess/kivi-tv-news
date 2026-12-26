@@ -32,6 +32,9 @@ CHANNELS = [
 MAX_ITEMS = 4
 MAX_AGE_HOURS = 14
 OUT_FILE = Path(__file__).resolve().parent / "news.json"
+DTEK_OUT_FILE = Path(__file__).resolve().parent / "dtek.json"
+DTEK_URL = "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/25/dsos/902/planned-outages"
+DTEK_GROUP = "6.1"
 
 AD_PATTERNS = [
     r"#реклама", r"#промо", r"промокод", r"розіграш", r"розыгрыш",
@@ -356,6 +359,20 @@ def main():
     }
     OUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {OUT_FILE} ({mode}, {len(items)} items, updated_at={payload['updated_at']})")
+
+    # Also refresh YASNO DTEK group 6.1 schedule for PC-offline TV fallback
+    try:
+        req = urllib.request.Request(DTEK_URL, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            dtek_all = json.loads(resp.read().decode("utf-8"))
+        grp = dtek_all.get(DTEK_GROUP)
+        if grp:
+            grp["group"] = DTEK_GROUP
+            grp["fetched_ts"] = int(time.time())
+            DTEK_OUT_FILE.write_text(json.dumps(grp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"Wrote {DTEK_OUT_FILE} (group={DTEK_GROUP}, today={grp.get('today', {}).get('status')})")
+    except Exception as e:
+        print(f"DTEK fetch skipped: {e}")
 
 
 if __name__ == "__main__":
