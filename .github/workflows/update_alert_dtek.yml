@@ -1,0 +1,44 @@
+name: Monitor Kyiv Alert Reason & DTEK
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alert-dtek-update
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check Kyiv alert reason and DTEK schedule
+        run: python update_alert_dtek.py
+
+      - name: Commit & purge CDN if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain alert.json dtek.json)" ]; then
+            git add alert.json dtek.json
+            git commit -m "chore: update alert/dtek $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
+            git push
+            curl -fsS "https://purge.jsdelivr.net/gh/DreamTimess/kivi-tv-news@main/alert.json" || true
+            curl -fsS "https://purge.jsdelivr.net/gh/DreamTimess/kivi-tv-news@main/dtek.json" || true
+          else
+            echo "No changes to alert.json or dtek.json"
+          fi
