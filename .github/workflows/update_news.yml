@@ -40,3 +40,8 @@ jobs:
           else
             echo "No changes to news.json or dtek.json"
           fi
+
+      - name: Purge jsDelivr CDN cache
+        run: |
+          curl -fsS "https://purge.jsdelivr.net/gh/DreamTimess/kivi-tv-news@main/news.json" || true
+          curl -fsS "https://purge.jsdelivr.net/gh/DreamTimess/kivi-tv-news@main/dtek.json" || true
