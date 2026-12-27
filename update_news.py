@@ -277,6 +277,16 @@ def select_with_gemini(candidates):
 
 def main():
     now = time.time()
+    # Skip if already refreshed < 50 min ago (unless forced via FORCE_UPDATE=1)
+    if os.environ.get("FORCE_UPDATE") != "1" and OUT_FILE.exists():
+        try:
+            prev = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+            age_s = now - float(prev.get("updated_ts") or 0)
+            if prev.get("items") and 0 <= age_s < 50 * 60:
+                print(f"news.json is still fresh ({int(age_s // 60)}m old), skipping update")
+                return
+        except Exception:
+            pass
     max_age_s = MAX_AGE_HOURS * 3600.0
     all_posts = []
     medians = {}
